@@ -1,0 +1,38 @@
+{
+  "observation_date": "2025-08-15",
+  "latest_rate": 0.854,
+  "horizon_trading_days": 5,
+  "model": "Elastic Net",
+  "predicted_rate": 0.854,
+  "predicted_change_abs": 0.0,
+  "predicted_change_pct": -0.003,
+  "model_test_mae_pct": 0.749,
+  "historical_range_full_history": {
+    "80%": {
+      "lower_pct": -1.292,
+      "upper_pct": 1.224,
+      "lower_rate": 0.843,
+      "upper_rate": 0.8645
+    },
+    "95%": {
+      "lower_pct": -2.135,
+      "upper_pct": 2.132,
+      "lower_rate": 0.8358,
+      "upper_rate": 0.8722
+    }
+  },
+  "historical_range_last_year": {
+    "80%": {
+      "lower_pct": -1.439,
+      "upper_pct": 1.23,
+      "lower_rate": 0.8417,
+      "upper_rate": 0.8645
+    },
+    "95%": {
+      "lower_pct": -2.928,
+      "upper_pct": 1.784,
+      "lower_rate": 0.829,
+      "upper_rate": 0.8692
+    }
+  }
+}
