@@ -52,7 +52,7 @@ def test_sequences_require_full_history():
         make_sequences(np.zeros((10, 2)), np.array([2]), length=4)
 
 
-@pytest.mark.parametrize("cell", ["RNN", "LSTM", "GRU"])
+@pytest.mark.parametrize("cell", ["RNN", "LSTM"])
 def test_recurrent_model_outputs_one_value_per_sequence(cell):
     model = RecurrentRegressor(cell, n_features=3, hidden_size=8, num_layers=1)
     output = model(torch.zeros(5, 20, 3))

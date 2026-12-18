@@ -3,7 +3,7 @@
 [![CI](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
-![PyTorch](https://img.shields.io/badge/PyTorch-RNN%20%7C%20LSTM%20%7C%20GRU-red)
+![PyTorch](https://img.shields.io/badge/PyTorch-RNN%20%7C%20LSTM-red)
 
 > **Can Machine Learning and Deep Learning models outperform a simple baseline
 > when predicting the USD/EUR exchange rate five trading days ahead?**
@@ -11,7 +11,7 @@
 This project extends a personal statistical analysis from August 2025, which
 measured how much the USD/EUR rate can move over five trading days, into an
 end-to-end forecasting study. It compares a naive random walk, four Machine
-Learning models and three recurrent neural networks on the same chronological
+Learning models and two recurrent neural networks on the same chronological
 test period.
 
 **Answer: no.** Over 2024 to mid-2025, the random walk has the lowest error. The
@@ -118,7 +118,7 @@ decade. They enter through these relative features.
 | | **Elastic Net** | Linear model with L1 + L2 penalties that shrink noisy coefficients |
 | | **Random Forest** | Average of decorrelated decision trees |
 | | **XGBoost** | Gradient-boosted trees, each correcting the previous ones |
-| Deep Learning (PyTorch) | **RNN / LSTM / GRU** | One recurrent layer (32 units) reading the last 20 days of features, then a linear head |
+| Deep Learning (PyTorch) | **RNN / LSTM** | One recurrent layer (32 units) reading the last 20 days of features, then a linear head |
 
 ## Training and evaluation
 
@@ -146,12 +146,11 @@ Test period: 2024-01-02 to 2025-08-08 (410 days).
 |---|---|---|---|---|---|---|
 | **Random Walk** | **0.7471** | 1.0015 | **0.0068** | n/a | — | 0.00 |
 | Elastic Net | 0.7489 | 1.0032 | 0.0069 | 48.3% | −0.2% | 0.00 |
-| GRU | 0.7505 | 1.0038 | 0.0069 | 50.1% | −0.4% | 3.7 |
-| RNN | 0.7517 | **0.9975** | 0.0069 | 52.2% | −0.6% | 6.9 |
-| LSTM | 0.7527 | 1.0046 | 0.0069 | 50.1% | −0.7% | 1.4 |
-| Random Forest | 0.7585 | 1.0173 | 0.0069 | 50.7% | −1.5% | 0.44 |
+| RNN | 0.7517 | **0.9975** | 0.0069 | 52.2% | −0.6% | 7.5 |
+| LSTM | 0.7527 | 1.0046 | 0.0069 | 50.1% | −0.7% | 1.9 |
+| Random Forest | 0.7585 | 1.0173 | 0.0069 | 50.7% | −1.5% | 0.48 |
 | Linear Regression | 0.7672 | 1.0098 | 0.0070 | 47.3% | −2.7% | 0.00 |
-| XGBoost | 0.7798 | 1.0381 | 0.0071 | 50.4% | −4.4% | 0.15 |
+| XGBoost | 0.7798 | 1.0381 | 0.0071 | 50.4% | −4.4% | 0.16 |
 
 On this test period, "always down" would score 51.7% directional accuracy and
 "always up" 48.3%.
@@ -170,7 +169,7 @@ On this test period, "always down" would score 51.7% directional accuracy and
    validation, removed every feature and predicts a constant (the training
    mean). The other models' forecasts are small (std ≈ 0.1–0.2% vs 1% for
    actual moves) and almost uncorrelated with the actual returns.
-3. **Deep Learning does not help.** RNN, LSTM and GRU land in the same narrow
+3. **Deep Learning does not help.** RNN and LSTM land in the same narrow
    range as the ML models. Validation loss is lowest within the first four
    epochs, then the networks overfit, with about 1,800 overlapping training
    sequences for up to 6,800 parameters.
@@ -235,7 +234,7 @@ selected with `--model`, e.g. `python -m src.predict --model "Random Forest"`.
 │   └── models/
 │       ├── baseline.py          # Random walk
 │       ├── machine_learning.py  # Linear, Elastic Net, Random Forest, XGBoost
-│       └── deep_learning.py     # RNN, LSTM, GRU (PyTorch)
+│       └── deep_learning.py     # RNN, LSTM (PyTorch)
 └── tests/                       # 30 pytest tests
 ```
 
