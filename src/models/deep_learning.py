@@ -7,7 +7,10 @@
 
 Each sample is the sequence of the 19 standardized features over the last
 ``sequence_length`` trading days; the network reads it in order and a linear
-layer maps the last hidden state to the predicted five-day return. Input
+layer maps the last hidden state to the predicted five-day return. A dropout
+layer sits between the two (the ``dropout`` argument of ``nn.RNN`` / ``nn.LSTM``
+only acts between stacked layers, so it would do nothing with one layer); its
+rate is selected on the validation period. Input
 windows only contain days up to the prediction date. The scaler is fitted on
 the training period only.
 """
@@ -21,24 +24,37 @@ from sklearn.preprocessing import StandardScaler
 from torch import nn
 
 import config
+from src.evaluation import mae
 from src.features import TARGET
 
 RECURRENT_LAYERS = {"RNN": nn.RNN, "LSTM": nn.LSTM}
 
 
 class RecurrentRegressor(nn.Module):
-    """Recurrent layer followed by a linear output on the last hidden state."""
+    """Recurrent layer, dropout, then a linear output on the last hidden state.
 
-    def __init__(self, cell: str, n_features: int, hidden_size: int, num_layers: int):
+    Dropout randomly zeroes hidden units during training only; it is turned off
+    by ``model.eval()`` for validation and prediction.
+    """
+
+    def __init__(
+        self,
+        cell: str,
+        n_features: int,
+        hidden_size: int,
+        num_layers: int,
+        dropout: float = 0.0,
+    ):
         super().__init__()
         self.recurrent = RECURRENT_LAYERS[cell](
             n_features, hidden_size, num_layers=num_layers, batch_first=True
         )
+        self.dropout = nn.Dropout(dropout)
         self.head = nn.Linear(hidden_size, 1)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         output, _ = self.recurrent(x)
-        return self.head(output[:, -1, :]).squeeze(-1)
+        return self.head(self.dropout(output[:, -1, :])).squeeze(-1)
 
 
 def set_seed(seed: int = config.RANDOM_SEED) -> None:
@@ -151,40 +167,66 @@ def run_deep_learning(
     splits: tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame],
     features: list[str],
     params: dict = config.DL_PARAMS,
+    dropout_grid: list[float] = config.DL_DROPOUT_GRID,
 ) -> list[tuple[dict, np.ndarray]]:
-    """Train the RNN and the LSTM and return (record, test predictions) pairs."""
+    """Train the RNN and the LSTM and return (record, test predictions) pairs.
+
+    Each network is trained once per dropout rate; the rate with the lowest
+    validation MAE is kept. The test period is only predicted by that network.
+    """
     from src.train import make_record  # local import avoids a circular import
 
     train_t, val_t, test_t = prepare_data(
         dataset, splits, features, params["sequence_length"]
     )
+    validation = splits[1]
     results = []
     for cell in RECURRENT_LAYERS:
-        set_seed()
-        model = RecurrentRegressor(
-            cell, len(features), params["hidden_size"], params["num_layers"]
-        )
-        start = time.perf_counter()
-        history = train_network(model, train_t, val_t, params)
-        elapsed = time.perf_counter() - start
+        search = {}
+        for rate in dropout_grid:
+            set_seed()
+            model = RecurrentRegressor(
+                cell,
+                len(features),
+                params["hidden_size"],
+                params["num_layers"],
+                dropout=rate,
+            )
+            start = time.perf_counter()
+            history = train_network(model, train_t, val_t, params)
+            elapsed = time.perf_counter() - start
+            val_pred = predict(model, val_t[0])
+            search[rate] = {
+                "model": model,
+                "history": history,
+                "time": elapsed,
+                "val_pred": val_pred,
+                "val_mae": mae(validation[TARGET], val_pred),
+            }
+            print(
+                f"{cell:<5} dropout {rate:.1f}  best epoch "
+                f"{int(np.argmin(history['val_loss'])) + 1:>3}  "
+                f"val MAE {search[rate]['val_mae']:.4f}"
+            )
 
-        test_pred = predict(model, test_t[0])
+        best_rate = min(search, key=lambda r: search[r]["val_mae"])
+        best = search[best_rate]
+        test_pred = predict(best["model"], test_t[0])
         record = make_record(
             cell,
             "Deep Learning",
-            params,
+            {**params, "dropout": best_rate},
             features,
             splits,
-            predict(model, val_t[0]),
+            best["val_pred"],
             test_pred,
-            elapsed,
+            best["time"],
         )
-        best_epoch = int(np.argmin(history["val_loss"])) + 1
-        record["best_epoch"] = best_epoch
-        record["loss_history"] = history
+        record["dropout_search"] = {
+            str(rate): round(s["val_mae"], 6) for rate, s in search.items()
+        }
+        record["best_epoch"] = int(np.argmin(best["history"]["val_loss"])) + 1
+        record["loss_history"] = best["history"]
         results.append((record, test_pred))
-        print(
-            f"{cell:<5} best epoch {best_epoch:>3} / {len(history['val_loss'])}  "
-            f"val MAE {record['val_mae_return']:.4f}  time {elapsed:.1f}s"
-        )
+        print(f"{cell:<5} selected dropout {best_rate}")
     return results

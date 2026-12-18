@@ -118,7 +118,7 @@ decade. They enter through these relative features.
 | | **Elastic Net** | Linear model with L1 + L2 penalties that shrink noisy coefficients |
 | | **Random Forest** | Average of decorrelated decision trees |
 | | **XGBoost** | Gradient-boosted trees, each correcting the previous ones |
-| Deep Learning (PyTorch) | **RNN / LSTM** | One recurrent layer (32 units) reading the last 20 days of features, then a linear head |
+| Deep Learning (PyTorch) | **RNN / LSTM** | One recurrent layer (32 units) reading the last 20 days of features, then dropout and a linear head |
 
 ## Training and evaluation
 
@@ -129,8 +129,8 @@ decade. They enter through these relative features.
   falls inside it. Scalers are fitted on the training period only, and tests
   check that changing future prices does not change past features.
 - **Selection on validation only:** small hyperparameter grids for the ML
-  models, and early stopping (best weights restored) for the networks. The test
-  period is used once.
+  models; dropout rate (0, 0.1, 0.3 or 0.5) and early stopping (best weights
+  restored) for the networks. The test period is used once.
 - **Metrics:** MAE and RMSE on the return (percentage points) and on the rate
   (EUR), directional accuracy, and % improvement over the random walk.
 - **Robustness:** a yearly walk-forward evaluation (2019–2025) retrains the ML
@@ -146,8 +146,8 @@ Test period: 2024-01-02 to 2025-08-08 (410 days).
 |---|---|---|---|---|---|---|
 | **Random Walk** | **0.7471** | 1.0015 | **0.0068** | n/a | — | 0.00 |
 | Elastic Net | 0.7489 | 1.0032 | 0.0069 | 48.3% | −0.2% | 0.00 |
-| RNN | 0.7517 | **0.9975** | 0.0069 | 52.2% | −0.6% | 7.5 |
-| LSTM | 0.7527 | 1.0046 | 0.0069 | 50.1% | −0.7% | 1.9 |
+| RNN | 0.7503 | **0.9957** | 0.0069 | 50.4% | −0.4% | 2.9 |
+| LSTM | 0.7535 | 1.0056 | 0.0069 | 49.9% | −0.8% | 1.4 |
 | Random Forest | 0.7585 | 1.0173 | 0.0069 | 50.7% | −1.5% | 0.48 |
 | Linear Regression | 0.7672 | 1.0098 | 0.0070 | 47.3% | −2.7% | 0.00 |
 | XGBoost | 0.7798 | 1.0381 | 0.0071 | 50.4% | −4.4% | 0.16 |
@@ -164,15 +164,17 @@ On this test period, "always down" would score 51.7% directional accuracy and
 ### Main findings
 
 1. **The random walk wins.** No model has a lower MAE on the test period. The
-   RNN's 0.4% lower RMSE is not meaningful, given its worse MAE.
+   RNN's 0.6% lower RMSE is not meaningful, given its worse MAE.
 2. **Regularisation chose "no signal".** Elastic Net, the best model on
    validation, removed every feature and predicts a constant (the training
    mean). The other models' forecasts are small (std ≈ 0.1–0.2% vs 1% for
    actual moves) and almost uncorrelated with the actual returns.
 3. **Deep Learning does not help.** RNN and LSTM land in the same narrow
-   range as the ML models. Validation loss is lowest within the first four
-   epochs, then the networks overfit, with about 1,800 overlapping training
-   sequences for up to 6,800 parameters.
+   range as the ML models. Without dropout, validation loss is lowest within
+   the first four epochs, then the networks overfit, with about 1,800
+   overlapping training sequences for up to 6,800 parameters. Dropout, selected
+   on validation, makes the RNN overfit more slowly (test MAE from −0.6% to
+   −0.4% against the random walk) but has no effect on the LSTM.
 4. **The conclusion holds over time.** In the 2019–2025 walk-forward check, every
    ML model is worse than the random walk on average (−0.3% to −6.6%), beating
    it in at most 2 of 7 years.

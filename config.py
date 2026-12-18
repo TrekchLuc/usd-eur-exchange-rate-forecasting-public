@@ -57,7 +57,8 @@ XGBOOST_TREES = 200
 
 # --- Deep Learning hyperparameters ----------------------------------------------
 # Small recurrent networks; the number of epochs is set by early stopping on the
-# validation loss (best weights restored).
+# validation loss (best weights restored). The dropout rate is selected per
+# network on the validation period (lowest validation MAE).
 DL_PARAMS = {
     "sequence_length": 20,  # trading days of features fed to the network
     "hidden_size": 32,
@@ -68,3 +69,4 @@ DL_PARAMS = {
     "max_epochs": 200,
     "patience": 15,
 }
+DL_DROPOUT_GRID = [0.0, 0.1, 0.3, 0.5]  # dropout before the linear output layer

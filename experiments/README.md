@@ -13,7 +13,7 @@ python -m src.predict       # latest forecast
 | File | Content |
 |---|---|
 | `metrics.csv` | One row per model: test MAE/RMSE on the five-day return (pp) and on the rate (EUR), directional accuracy, improvement over the random walk, validation MAE, training time (s) |
-| `experiments.json` | Full record per model: hyperparameters, feature list, train/validation/test periods, random seed, validation and test metrics, training time; plus best epoch and loss history for Deep Learning models |
+| `experiments.json` | Full record per model: hyperparameters, feature list, train/validation/test periods, random seed, validation and test metrics, training time; plus, for Deep Learning models, the validation MAE of each dropout rate tried, the best epoch and the loss history |
 | `test_predictions.csv` | Test-period close, actual rate and return in five days, and the predicted return of every model |
 | `latest_prediction.json` | Output of `src.predict`: latest observation, model forecast and historical range of five-day moves |
 

@@ -59,6 +59,29 @@ def test_recurrent_model_outputs_one_value_per_sequence(cell):
     assert output.shape == (5,)
 
 
+def test_dropout_is_active_in_training_only():
+    torch.manual_seed(0)
+    model = RecurrentRegressor(
+        "LSTM", n_features=3, hidden_size=16, num_layers=1, dropout=0.5
+    )
+    x = torch.randn(8, 20, 3)
+    model.train()
+    assert not torch.equal(model(x), model(x))
+    model.eval()
+    assert torch.equal(model(x), model(x))
+
+
+def test_zero_dropout_does_not_change_the_network():
+    x = torch.randn(4, 20, 3)
+    outputs = []
+    for rate in (None, 0.0):
+        torch.manual_seed(0)
+        kwargs = {} if rate is None else {"dropout": rate}
+        model = RecurrentRegressor("RNN", 3, 8, 1, **kwargs).train()
+        outputs.append(model(x))
+    assert torch.equal(*outputs)
+
+
 def test_prediction_output_is_consistent():
     prediction = make_prediction("Random Walk")
     assert prediction["predicted_change_pct"] == 0
