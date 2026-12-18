@@ -33,3 +33,24 @@ VALIDATION_END = "2023-12-31"
 
 # --- Reproducibility ------------------------------------------------------------
 RANDOM_SEED = 42
+
+# --- Machine Learning hyperparameters -------------------------------------------
+# Small grids, selected on the validation period only (lowest validation MAE).
+# Models without a grid are trained once with these defaults.
+ML_PARAM_GRIDS = {
+    "Linear Regression": {},
+    "Elastic Net": {
+        "model__alpha": [0.01, 0.1, 1.0],
+        "model__l1_ratio": [0.2, 0.5, 0.8],
+    },
+    "Random Forest": {
+        "model__max_depth": [3, 5, 8],
+        "model__min_samples_leaf": [20, 50],
+    },
+    "XGBoost": {
+        "model__max_depth": [2, 3],
+        "model__learning_rate": [0.03, 0.1],
+    },
+}
+RANDOM_FOREST_TREES = 300
+XGBOOST_TREES = 200
