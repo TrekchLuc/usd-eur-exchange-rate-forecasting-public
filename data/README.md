@@ -40,5 +40,18 @@ The project uses a single dataset: daily USD/EUR spot quotes exported on
 - Some gaps of 2 to 5 calendar days in addition to weekends (holidays). All
   horizons are expressed in trading days (rows), not calendar days.
 
-The transformations applied in the `preprocessed/` and `processed/` stages are
-documented in `src/preprocessing.py` and `src/features.py`.
+## Rebuilding the derived stages
+
+```bash
+python -m src.preprocessing   # raw -> preprocessed/usdeur_daily.csv
+python -m src.features        # preprocessed -> processed/usdeur_features.csv
+```
+
+- **Preprocessed** (`src/preprocessing.py`): English column names, parsed dates,
+  uninformative columns dropped, sorted by date, duplicates and missing prices
+  removed, daily change and daily % return added. 2,559 rows.
+- **Processed** (`src/features.py`): 19 backward-looking features computed from
+  the close, the current close, and the five-day target (`target_return_pct`,
+  `target_close`, `target_date`). The first 30 days are dropped (incomplete
+  lookback window); the last 5 days are kept with an empty target and serve as
+  inputs for the live prediction. 2,529 rows.
