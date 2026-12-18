@@ -16,6 +16,10 @@ venv/
 .DS_Store
 Thumbs.db
 
+# Raw data: downloaded by each user, may not be redistributed (see data/README.md)
+data/raw/*
+!data/raw/.gitkeep
+
 # Generated data (rebuilt from data/raw by the pipeline)
 data/preprocessed/*
 data/processed/*
