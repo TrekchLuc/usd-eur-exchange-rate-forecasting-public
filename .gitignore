@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated data (rebuilt from data/raw by the pipeline)
+data/preprocessed/*
+data/processed/*
+!data/preprocessed/.gitkeep
+!data/processed/.gitkeep
+
+# Saved model weights
+models/
+*.pt
+*.joblib
