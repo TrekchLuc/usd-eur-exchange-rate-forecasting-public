@@ -3,6 +3,26 @@
 The project uses a single dataset: daily USD/EUR spot quotes exported on
 2025-08-16. No other data source is used.
 
+## Source
+
+- **Website:** [Boursorama](https://www.boursorama.com/), quote page
+  [USD/EUR SPOT](https://www.boursorama.com/bourse/devises/taux-de-change-dollar-euro-USD-EUR/)
+  (provider: SIX, "Forex 2").
+- **How it was obtained:** with the historical quotes download of the quote
+  page (daily data, about 10 years), on 2025-08-16. The file name follows the
+  site's export pattern, `<instrument>_<download date>`, and the French column
+  names (`ouv`, `haut`, `bas`, `clot`, `vol`, `devise`) are those of its export.
+- **Terms of use:** the data is free to view and download for personal
+  analysis, but Boursorama's [legal notice](https://www.boursorama.com/aide/mentions-legales-et-cgu)
+  does not allow its databases to be reproduced or redistributed, even in part,
+  without prior permission. Check these terms before sharing the raw file
+  publicly.
+- **Openly licensed alternative:** the European Central Bank publishes the
+  daily USD/EUR reference rate
+  ([EXR.D.USD.EUR.SP00.A](https://data.ecb.europa.eu/data/datasets/EXR/EXR.D.USD.EUR.SP00.A)),
+  free to reuse with attribution. It has one value per day (no open, high or
+  low) and is quoted as USD per EUR, so it would need inverting.
+
 ## Stages
 
 | Folder | Content | Versioned |

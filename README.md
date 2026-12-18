@@ -49,8 +49,10 @@ about ±1.3%.
 ## Dataset
 
 A single file from the original project: daily USD/EUR quotes (open, high, low,
-close) from **2015-08-17 to 2025-08-15**, 2,559 trading days. No external data
-is used.
+close) from **2015-08-17 to 2025-08-15**, 2,559 trading days, downloaded from
+[Boursorama](https://www.boursorama.com/bourse/devises/taux-de-change-dollar-euro-USD-EUR/)
+(USD/EUR SPOT) on 2025-08-16. No external data is used. Source and terms of
+use: [`data/README.md`](data/README.md#source).
 
 - **Convention:** the price of **1 USD in EUR** (values from 0.80 to 1.04).
 - **Quality:** no missing values or duplicate dates. Prices are rounded to 3
