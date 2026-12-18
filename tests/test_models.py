@@ -1,7 +1,10 @@
 import numpy as np
 import pandas as pd
+import pytest
+import torch
 
 from src.models.baseline import RandomWalk
+from src.models.deep_learning import RecurrentRegressor, make_sequences
 from src.models.machine_learning import build_models, tune_on_validation
 
 
@@ -32,3 +35,24 @@ def test_tuning_selects_lowest_validation_error():
     # A tiny penalty fits the exact linear relation, a huge one predicts zero
     assert params["model__alpha"] == 0.001
     assert score < 0.05
+
+
+def test_sequences_end_at_prediction_date():
+    features = np.arange(20, dtype=float).reshape(10, 2)  # row i = [2i, 2i+1]
+    sequences = make_sequences(features, np.array([3, 9]), length=4)
+    assert sequences.shape == (2, 4, 2)
+    # The window for position 3 covers rows 0-3 and nothing after
+    np.testing.assert_array_equal(sequences[0], features[0:4])
+    np.testing.assert_array_equal(sequences[1], features[6:10])
+
+
+def test_sequences_require_full_history():
+    with pytest.raises(ValueError):
+        make_sequences(np.zeros((10, 2)), np.array([2]), length=4)
+
+
+@pytest.mark.parametrize("cell", ["RNN", "LSTM", "GRU"])
+def test_recurrent_model_outputs_one_value_per_sequence(cell):
+    model = RecurrentRegressor(cell, n_features=3, hidden_size=8, num_layers=1)
+    output = model(torch.zeros(5, 20, 3))
+    assert output.shape == (5,)

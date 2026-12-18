@@ -33,9 +33,14 @@ EXPERIMENTS_FILE = config.RESULTS_DIR / "experiments.json"
 PREDICTIONS_FILE = config.RESULTS_DIR / "test_predictions.csv"
 
 
+def load_dataset() -> pd.DataFrame:
+    """Build the model-ready dataset from the raw file."""
+    return build_dataset(clean(load_raw()))
+
+
 def load_splits() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, list[str]]:
     """Build the dataset from the raw file and split it chronologically."""
-    dataset = build_dataset(clean(load_raw()))
+    dataset = load_dataset()
     train, validation, test = chronological_split(dataset)
     return train, validation, test, feature_names(dataset)
 
@@ -178,7 +183,7 @@ def main() -> None:
     if args.all or args.dl:
         from src.models.deep_learning import run_deep_learning
 
-        results += run_deep_learning(splits, features)
+        results += run_deep_learning(load_dataset(), splits, features)
 
     save_results(results, test)
     print(pd.read_csv(METRICS_FILE).to_string(index=False))

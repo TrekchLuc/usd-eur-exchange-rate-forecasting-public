@@ -54,3 +54,17 @@ ML_PARAM_GRIDS = {
 }
 RANDOM_FOREST_TREES = 300
 XGBOOST_TREES = 200
+
+# --- Deep Learning hyperparameters ----------------------------------------------
+# Small recurrent networks; the number of epochs is set by early stopping on the
+# validation loss (best weights restored).
+DL_PARAMS = {
+    "sequence_length": 20,  # trading days of features fed to the network
+    "hidden_size": 32,
+    "num_layers": 1,
+    "learning_rate": 1e-3,
+    "weight_decay": 1e-4,
+    "batch_size": 64,
+    "max_epochs": 200,
+    "patience": 15,
+}
