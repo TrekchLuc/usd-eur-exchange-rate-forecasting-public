@@ -1,0 +1,6 @@
+model,family,mae_return,rmse_return,mae_price,rmse_price,directional_accuracy,mae_improvement_pct,rmse_improvement_pct,val_mae_return,train_time_s
+Random Walk,Baseline,0.7471,1.0015,0.0068,0.0092,,0.0000,0.0000,0.7702,0.0000
+Linear Regression,Machine Learning,0.7672,1.0098,0.0070,0.0093,0.4729,-2.6794,-0.8278,0.7924,0.0040
+Elastic Net,Machine Learning,0.7489,1.0032,0.0069,0.0092,0.4832,-0.2322,-0.1647,0.7713,0.0030
+Random Forest,Machine Learning,0.7585,1.0173,0.0069,0.0093,0.5065,-1.5146,-1.5707,0.7743,0.4520
+XGBoost,Machine Learning,0.7798,1.0381,0.0071,0.0095,0.5039,-4.3666,-3.6518,0.7813,0.1520
