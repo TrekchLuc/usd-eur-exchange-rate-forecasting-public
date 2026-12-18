@@ -23,6 +23,6 @@ data/processed/*
 !data/processed/.gitkeep
 
 # Saved model weights
-models/
+/models/
 *.pt
 *.joblib
