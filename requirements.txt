@@ -1,0 +1,18 @@
+# Data and analysis
+numpy>=1.26,<3
+pandas>=2.2,<3
+scipy>=1.13
+matplotlib>=3.9
+
+# Modelling
+scikit-learn>=1.5
+xgboost>=2.1
+torch>=2.5
+
+# Notebooks
+jupyter>=1.0
+nbconvert>=7.16
+
+# Development
+pytest>=8.0
+ruff>=0.8

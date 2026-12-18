@@ -1,0 +1,18 @@
+# Tool configuration only: the project is run from the repository root,
+# not installed as a package.
+
+[tool.ruff]
+line-length = 88
+target-version = "py312"
+extend-include = ["*.ipynb"]
+
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pep8-naming, pyupgrade, bugbear
+select = ["E", "F", "I", "N", "UP", "B"]
+# Allow conventional ML names such as X_train
+ignore = ["N803", "N806"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
