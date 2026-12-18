@@ -7,6 +7,7 @@ from src.models.baseline import RandomWalk
 from src.models.deep_learning import RecurrentRegressor, make_sequences
 from src.models.machine_learning import build_models, tune_on_validation
 from src.predict import make_prediction
+from tests.markers import requires_raw_data
 
 
 def test_random_walk_predicts_no_change():
@@ -82,6 +83,7 @@ def test_zero_dropout_does_not_change_the_network():
     assert torch.equal(*outputs)
 
 
+@requires_raw_data
 def test_prediction_output_is_consistent():
     prediction = make_prediction("Random Walk")
     assert prediction["predicted_change_pct"] == 0
