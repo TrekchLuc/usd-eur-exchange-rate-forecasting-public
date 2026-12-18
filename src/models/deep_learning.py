@@ -4,8 +4,6 @@
   struggles to keep information over long sequences (vanishing gradients).
 - LSTM: adds a memory cell and input/forget/output gates that control what is
   kept, which eases learning of longer dependencies.
-- GRU: a lighter gated design (update and reset gates) with fewer parameters
-  than the LSTM.
 
 Each sample is the sequence of the 19 standardized features over the last
 ``sequence_length`` trading days; the network reads it in order and a linear
@@ -25,7 +23,7 @@ from torch import nn
 import config
 from src.features import TARGET
 
-RECURRENT_LAYERS = {"RNN": nn.RNN, "LSTM": nn.LSTM, "GRU": nn.GRU}
+RECURRENT_LAYERS = {"RNN": nn.RNN, "LSTM": nn.LSTM}
 
 
 class RecurrentRegressor(nn.Module):
@@ -154,7 +152,7 @@ def run_deep_learning(
     features: list[str],
     params: dict = config.DL_PARAMS,
 ) -> list[tuple[dict, np.ndarray]]:
-    """Train RNN, LSTM and GRU and return (record, test predictions) pairs."""
+    """Train the RNN and the LSTM and return (record, test predictions) pairs."""
     from src.train import make_record  # local import avoids a circular import
 
     train_t, val_t, test_t = prepare_data(
