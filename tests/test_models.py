@@ -6,6 +6,7 @@ import torch
 from src.models.baseline import RandomWalk
 from src.models.deep_learning import RecurrentRegressor, make_sequences
 from src.models.machine_learning import build_models, tune_on_validation
+from src.predict import make_prediction
 
 
 def test_random_walk_predicts_no_change():
@@ -56,3 +57,12 @@ def test_recurrent_model_outputs_one_value_per_sequence(cell):
     model = RecurrentRegressor(cell, n_features=3, hidden_size=8, num_layers=1)
     output = model(torch.zeros(5, 20, 3))
     assert output.shape == (5,)
+
+
+def test_prediction_output_is_consistent():
+    prediction = make_prediction("Random Walk")
+    assert prediction["predicted_change_pct"] == 0
+    assert prediction["predicted_rate"] == prediction["latest_rate"]
+    for level in ("80%", "95%"):
+        bounds = prediction["historical_range_full_history"][level]
+        assert bounds["lower_rate"] < prediction["latest_rate"] < bounds["upper_rate"]
