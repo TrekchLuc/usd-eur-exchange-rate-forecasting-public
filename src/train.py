@@ -11,7 +11,8 @@ period and evaluated once on the same test period. Results are written to
 - ``metrics.csv``: one row per model (test metrics, validation MAE, time)
 - ``experiments.json``: full record per model (hyperparameters, features,
   periods, seed, metrics)
-- ``test_predictions.csv``: test-period predictions of every model
+- ``test_predictions.csv``: actual five-day return and the predicted return of
+  every model on the test period (no prices, see ``data/README.md``)
 """
 
 import argparse
@@ -138,7 +139,8 @@ def save_results(results: list[tuple[dict, np.ndarray]], test: pd.DataFrame) -> 
     if PREDICTIONS_FILE.exists():
         predictions = pd.read_csv(PREDICTIONS_FILE, index_col="date", parse_dates=True)
     else:
-        predictions = test[["close", "target_close", TARGET]].copy()
+        # Only returns are saved: the raw prices may not be redistributed
+        predictions = test[[TARGET]].copy()
     for record, test_pred in results:
         predictions[record["model"]] = test_pred
     predictions.to_csv(PREDICTIONS_FILE, float_format="%.6f")

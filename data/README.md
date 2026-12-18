@@ -3,6 +3,13 @@
 The project uses a single dataset: daily USD/EUR spot quotes exported on
 2025-08-16. No other data source is used.
 
+> **The raw data is not included in this repository.** The data provider allows
+> its quotes to be downloaded for personal analysis, but not to be reproduced
+> or redistributed, even in part, without its permission. The raw file was
+> therefore removed from the repository and its Git history, and the saved
+> results contain no prices. To reproduce the results, download the data
+> yourself as described below.
+
 ## Source
 
 - **Website:** [Boursorama](https://www.boursorama.com/), quote page
@@ -15,19 +22,39 @@ The project uses a single dataset: daily USD/EUR spot quotes exported on
 - **Terms of use:** the data is free to view and download for personal
   analysis, but Boursorama's [legal notice](https://www.boursorama.com/aide/mentions-legales-et-cgu)
   does not allow its databases to be reproduced or redistributed, even in part,
-  without prior permission. Check these terms before sharing the raw file
-  publicly.
+  without prior permission. This project uses the data for personal analysis
+  only and does not redistribute it.
 - **Openly licensed alternative:** the European Central Bank publishes the
   daily USD/EUR reference rate
   ([EXR.D.USD.EUR.SP00.A](https://data.ecb.europa.eu/data/datasets/EXR/EXR.D.USD.EUR.SP00.A)),
   free to reuse with attribution. It has one value per day (no open, high or
   low) and is quoted as USD per EUR, so it would need inverting.
 
+## Getting the data
+
+1. Open the [USD/EUR SPOT](https://www.boursorama.com/bourse/devises/taux-de-change-dollar-euro-USD-EUR/)
+   page on Boursorama and use its historical quotes download. A free
+   Boursorama member account may be needed, and the site's menus may change
+   over time.
+2. Choose **daily** quotes covering at least **2015-08-17 to 2025-08-15**, and
+   the CSV (semicolon-separated) format.
+3. Save the file as `data/raw/USDEURSPOT_2025-08-16.csv`. To use another name or
+   a longer period, change `RAW_FILE` in [`config.py`](../config.py). The
+   expected columns are listed under "Raw file" below.
+4. Check the file with `pytest tests/test_preprocessing.py`: the
+   `test_raw_file_matches_documented_format` test confirms the period and the
+   number of rows used in this project (2,559 trading days).
+
+The results match those in this repository only with the same data. A file
+covering a different period, or quotes that the provider has since revised,
+gives slightly different numbers. Without the file, the tests that need it are
+skipped, as in CI.
+
 ## Stages
 
 | Folder | Content | Versioned |
 |---|---|---|
-| `raw/` | Original export, unchanged | Yes |
+| `raw/` | Original export, unchanged | No (download it yourself, see above) |
 | `preprocessed/` | Cleaned and standardized daily series | No (rebuilt by the pipeline) |
 | `processed/` | Model-ready features and targets | No (rebuilt by the pipeline) |
 

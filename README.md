@@ -51,14 +51,20 @@ about ±1.3%.
 A single file from the original project: daily USD/EUR quotes (open, high, low,
 close) from **2015-08-17 to 2025-08-15**, 2,559 trading days, downloaded from
 [Boursorama](https://www.boursorama.com/bourse/devises/taux-de-change-dollar-euro-USD-EUR/)
-(USD/EUR SPOT) on 2025-08-16. No external data is used. Source and terms of
-use: [`data/README.md`](data/README.md#source).
+(USD/EUR SPOT) on 2025-08-16. No external data is used.
+
+> **The raw data is not included in this repository.** Boursorama allows its
+> quotes to be used for personal analysis, but not to be reproduced or
+> redistributed, even in part, without permission. The file was removed from
+> the repository and its history, and the saved results contain no prices. See
+> [`data/README.md`](data/README.md#getting-the-data) to download it and
+> reproduce the results.
 
 - **Convention:** the price of **1 USD in EUR** (values from 0.80 to 1.04).
 - **Quality:** no missing values or duplicate dates. Prices are rounded to 3
   decimals (one tick ≈ 0.1%), and 74 rows have inconsistent high/low values,
   so only the close is used for modelling.
-- **Stages:** `data/raw/` (unchanged export, versioned) → `data/preprocessed/`
+- **Stages:** `data/raw/` (unchanged export, not versioned) → `data/preprocessed/`
   (cleaned series) → `data/processed/` (features and targets). The two derived
   stages are rebuilt by the pipeline. See [`data/README.md`](data/README.md).
 
@@ -215,7 +221,7 @@ selected with `--model`, e.g. `python -m src.predict --model "Random Forest"`.
 ├── .github/workflows/ci.yml     # Ruff + pytest on every pull request
 ├── config.py                    # Paths, horizon, windows, split dates, seeds, hyperparameters
 ├── data/
-│   ├── raw/                     # Original export (versioned, unchanged)
+│   ├── raw/                     # Original export (not versioned, see data/README.md)
 │   ├── preprocessed/            # Cleaned daily series (generated)
 │   └── processed/               # Features and targets (generated)
 ├── experiments/results/         # Metrics, experiment records, predictions
@@ -254,7 +260,9 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
 ```
 
-Reproduce the pipeline from the raw data:
+Download the raw data and save it as `data/raw/USDEURSPOT_2025-08-16.csv`
+(instructions in [`data/README.md`](data/README.md#getting-the-data)), then
+reproduce the pipeline:
 
 ```bash
 python -m src.preprocessing   # data/preprocessed/usdeur_daily.csv
