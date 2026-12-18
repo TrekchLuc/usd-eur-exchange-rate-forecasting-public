@@ -12,6 +12,10 @@ select = ["E", "F", "I", "N", "UP", "B"]
 # Allow conventional ML names such as X_train
 ignore = ["N803", "N806"]
 
+[tool.ruff.lint.per-file-ignores]
+# Notebooks add the repository root to sys.path before importing src
+"*.ipynb" = ["E402"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
