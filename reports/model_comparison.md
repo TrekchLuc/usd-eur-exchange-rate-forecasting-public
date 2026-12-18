@@ -28,12 +28,11 @@ All numbers come from `python -m src.train --all` (`experiments/results/`) and
 |---|---|---|---|---|---|---|---|---|---|
 | **Random Walk** | Baseline | **0.7471** | 1.0015 | **0.0068** | 0.0092 | n/a | — | — | 0.00 |
 | Elastic Net | ML | 0.7489 | 1.0032 | 0.0069 | 0.0092 | 48.3% | −0.2% | −0.2% | 0.00 |
-| GRU | DL | 0.7505 | 1.0038 | 0.0069 | 0.0092 | 50.1% | −0.4% | −0.2% | 3.7 |
-| RNN | DL | 0.7517 | **0.9975** | 0.0069 | 0.0092 | 52.2% | −0.6% | +0.4% | 6.9 |
-| LSTM | DL | 0.7527 | 1.0046 | 0.0069 | 0.0092 | 50.1% | −0.7% | −0.3% | 1.4 |
-| Random Forest | ML | 0.7585 | 1.0173 | 0.0069 | 0.0093 | 50.7% | −1.5% | −1.6% | 0.44 |
+| RNN | DL | 0.7517 | **0.9975** | 0.0069 | 0.0092 | 52.2% | −0.6% | +0.4% | 7.5 |
+| LSTM | DL | 0.7527 | 1.0046 | 0.0069 | 0.0092 | 50.1% | −0.7% | −0.3% | 1.9 |
+| Random Forest | ML | 0.7585 | 1.0173 | 0.0069 | 0.0093 | 50.7% | −1.5% | −1.6% | 0.48 |
 | Linear Regression | ML | 0.7672 | 1.0098 | 0.0070 | 0.0093 | 47.3% | −2.7% | −0.8% | 0.00 |
-| XGBoost | ML | 0.7798 | 1.0381 | 0.0071 | 0.0095 | 50.4% | −4.4% | −3.7% | 0.15 |
+| XGBoost | ML | 0.7798 | 1.0381 | 0.0071 | 0.0095 | 50.4% | −4.4% | −3.7% | 0.16 |
 
 Training times are measured on a laptop CPU and vary slightly between runs.
 For directional accuracy, the reference on this test period is 51.7% for
@@ -58,7 +57,7 @@ with the hyperparameters selected on 2023.
 ## Analysis
 
 **Which model performs best?** The random walk, with the lowest MAE on both the
-five-day return and the rate. Elastic Net, GRU and RNN are the closest, within
+five-day return and the rate. Elastic Net, RNN and LSTM are the closest, within
 1%. The RNN is the only model with a lower RMSE than the random walk, by 0.4%,
 which is not meaningful given that its MAE is worse.
 
