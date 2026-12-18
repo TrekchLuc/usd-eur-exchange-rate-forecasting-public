@@ -1,9 +1,19 @@
 # USD/EUR Exchange Rate Forecasting
 
-[![CI](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting/actions/workflows/ci.yml/badge.svg)](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting/actions/workflows/ci.yml)
+[![CI](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting-public/actions/workflows/ci.yml/badge.svg)](https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting-public/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/python-3.12-blue)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange)
 ![PyTorch](https://img.shields.io/badge/PyTorch-RNN%20%7C%20LSTM-red)
+
+> **About this repository.** This is the public version of a project developed
+> in a private repository, where the full history of issues and pull requests
+> is kept. The source data (Boursorama, USD/EUR SPOT) may be used for personal
+> analysis, but may not be reproduced or redistributed, even in part, without
+> permission. It is therefore not included here, and this repository was
+> created from a cleaned history that never contained it. The commit history
+> is the original one: pull request numbers in merge commits (#7 to #26) refer
+> to the private repository. To download the data and reproduce the results,
+> see [`data/README.md`](data/README.md#getting-the-data).
 
 > **Can Machine Learning and Deep Learning models outperform a simple baseline
 > when predicting the USD/EUR exchange rate five trading days ahead?**
@@ -253,8 +263,8 @@ selected with `--model`, e.g. `python -m src.predict --model "Random Forest"`.
 Requires Python 3.12.
 
 ```bash
-git clone https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting.git
-cd usd-eur-exchange-rate-forecasting
+git clone https://github.com/TrekchLuc/usd-eur-exchange-rate-forecasting-public.git
+cd usd-eur-exchange-rate-forecasting-public
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
