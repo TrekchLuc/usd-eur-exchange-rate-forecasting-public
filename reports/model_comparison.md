@@ -17,7 +17,7 @@ All numbers come from `python -m src.train --all` (`experiments/results/`) and
 | Target | Five-day % return; predicted rate = `close × (1 + return / 100)` |
 | Features | 19 backward-looking features: lagged returns, momentum, rolling volatility, distance to moving averages and to the 20-day high/low |
 | Train | 2015-09-28 to 2022-12-21 (1,854 days) |
-| Validation | 2023-01-02 to 2023-12-20 (250 days), used for hyperparameter selection and early stopping |
+| Validation | 2023-01-02 to 2023-12-20 (250 days), used for hyperparameter and dropout selection and early stopping |
 | Test | 2024-01-02 to 2025-08-08 (410 days), used once |
 | Leakage control | Samples whose target date falls in the next period are removed; scalers are fitted on training data only |
 | Seed | 42 (results reproduce exactly) |
@@ -28,8 +28,8 @@ All numbers come from `python -m src.train --all` (`experiments/results/`) and
 |---|---|---|---|---|---|---|---|---|---|
 | **Random Walk** | Baseline | **0.7471** | 1.0015 | **0.0068** | 0.0092 | n/a | — | — | 0.00 |
 | Elastic Net | ML | 0.7489 | 1.0032 | 0.0069 | 0.0092 | 48.3% | −0.2% | −0.2% | 0.00 |
-| RNN | DL | 0.7517 | **0.9975** | 0.0069 | 0.0092 | 52.2% | −0.6% | +0.4% | 7.5 |
-| LSTM | DL | 0.7527 | 1.0046 | 0.0069 | 0.0092 | 50.1% | −0.7% | −0.3% | 1.9 |
+| RNN | DL | 0.7503 | **0.9957** | 0.0069 | 0.0091 | 50.4% | −0.4% | +0.6% | 2.9 |
+| LSTM | DL | 0.7535 | 1.0056 | 0.0069 | 0.0092 | 49.9% | −0.8% | −0.4% | 1.4 |
 | Random Forest | ML | 0.7585 | 1.0173 | 0.0069 | 0.0093 | 50.7% | −1.5% | −1.6% | 0.48 |
 | Linear Regression | ML | 0.7672 | 1.0098 | 0.0070 | 0.0093 | 47.3% | −2.7% | −0.8% | 0.00 |
 | XGBoost | ML | 0.7798 | 1.0381 | 0.0071 | 0.0095 | 50.4% | −4.4% | −3.7% | 0.16 |
@@ -58,7 +58,7 @@ with the hyperparameters selected on 2023.
 
 **Which model performs best?** The random walk, with the lowest MAE on both the
 five-day return and the rate. Elastic Net, RNN and LSTM are the closest, within
-1%. The RNN is the only model with a lower RMSE than the random walk, by 0.4%,
+1%. The RNN is the only model with a lower RMSE than the random walk, by 0.6%,
 which is not meaningful given that its MAE is worse.
 
 **Do Machine Learning models outperform the baseline?** No. Elastic Net, the
@@ -74,6 +74,24 @@ lowest within the first four epochs, while the training loss keeps falling: the
 networks overfit the training period. With about 1,800 overlapping training
 sequences (about 370 non-overlapping five-day periods) for 1,700 to 6,800
 parameters, the dataset is small for Deep Learning.
+
+**Does dropout help?** Only a little, and only for the RNN. A dropout layer
+before the output was tested at rates 0, 0.1, 0.3 and 0.5, and the rate was
+selected on the validation MAE:
+
+| Dropout rate | RNN validation MAE | LSTM validation MAE |
+|---|---|---|
+| 0.0 | 0.7908 | 0.7843 |
+| 0.1 | 0.7830 | 0.7844 |
+| 0.3 | 0.7813 | **0.7835** |
+| 0.5 | **0.7811** | 0.7845 |
+
+The random walk's validation MAE is 0.7702, so no rate brings either network
+level with it. On the test period, dropout 0.5 moves the RNN from −0.6% to
+−0.4% against the random walk, and dropout 0.3 moves the LSTM from −0.7% to
+−0.8%. Dropout reduces overfitting, but it cannot add a signal that is not in
+the data: the more a network is regularized, the closer its forecasts get to
+"no change".
 
 **Are the improvements meaningful?** No. The differences between the best models
 and the random walk are below 1%, much smaller than the variation of the error
